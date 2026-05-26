@@ -1,0 +1,92 @@
+{
+  "articles": [
+    {
+      "article_id": "KB-001",
+      "title": "Refund Policy and Threshold Rules",
+      "tags": [
+        "refund",
+        "threshold",
+        "payments",
+        "escalation",
+        "return"
+      ],
+      "content": "Acme Retail processes refunds automatically for amounts up to Rs.25,000 via the Payments Gateway. Refund requests exceeding Rs.25,000 must be escalated to a human specialist via the CRM case system. The specialist team has a 24-hour response SLA. Customers must raise refund requests within 30 days of delivery. Damaged or defective items are eligible for a full refund regardless of value, subject to specialist approval for amounts above the threshold. Refunds are credited back to the original payment method unless the customer specifies otherwise.",
+      "last_updated": "2025-04-01",
+      "applies_to": [
+        "electronics",
+        "apparel",
+        "home_goods"
+      ]
+    },
+    {
+      "article_id": "KB-002",
+      "title": "Return Window Policy",
+      "tags": [
+        "return",
+        "window",
+        "eligibility",
+        "policy"
+      ],
+      "content": "Customers may return most items within 30 days of delivery for a full refund or exchange. Electronics must be returned within 7 days of delivery. Items must be unused, in original packaging, with all tags intact. Damaged or defective items are exempt from the 7-day electronics restriction and can be returned within 30 days. Return shipping is free for defective items. For change-of-mind returns, a flat Rs.100 return shipping charge applies.",
+      "last_updated": "2025-04-01",
+      "applies_to": [
+        "electronics",
+        "apparel",
+        "home_goods"
+      ]
+    },
+    {
+      "article_id": "KB-003",
+      "title": "Escalation SLA and Specialist Handoff Process",
+      "tags": [
+        "escalation",
+        "sla",
+        "handoff",
+        "specialist",
+        "crm"
+      ],
+      "content": "When an agent creates an escalation case in the CRM, the case is automatically assigned to the specialist queue. Specialists respond within 24 business hours. The case must include: customer_id, order_id, a structured description of the issue, the refund amount if applicable, and the agent trace_id for audit purposes. Customers receive an acknowledgement message immediately and a follow-up from a specialist within 24 hours. High-priority cases (refund > Rs.25,000 or platinum-tier customers) are reviewed within 4 hours.",
+      "last_updated": "2025-04-15",
+      "applies_to": [
+        "electronics",
+        "apparel",
+        "home_goods"
+      ]
+    },
+    {
+      "article_id": "KB-004",
+      "title": "Partial Cancellation and Reshipping Rules",
+      "tags": [
+        "cancellation",
+        "partial",
+        "reship",
+        "address",
+        "modify"
+      ],
+      "content": "Partial cancellation is allowed for orders in 'placed' or 'processing' status. Once an order is 'shipped', individual line items cannot be cancelled. To partially cancel, specify the line_id of the item to cancel. The refund for the cancelled item will be processed automatically if the amount is within the Rs.25,000 threshold. Address updates for remaining items are allowed for orders in 'placed', 'processing', or 'shipped' status. Address changes after dispatch are subject to carrier acceptance and may incur a Rs.50 redirect fee.",
+      "last_updated": "2025-04-10",
+      "applies_to": [
+        "electronics",
+        "apparel",
+        "home_goods"
+      ]
+    },
+    {
+      "article_id": "KB-005",
+      "title": "Order Tracking and Delivery Information",
+      "tags": [
+        "tracking",
+        "delivery",
+        "status",
+        "shipment"
+      ],
+      "content": "Customers can track their order using the tracking number provided after dispatch. Orders are typically dispatched within 2 business days of placement. Standard delivery takes 5-7 business days. Express delivery (available at checkout) takes 1-2 business days. Tracking updates are sent via SMS and email at each stage: dispatched, out for delivery, delivered. If a tracking number shows no update for 5+ days, customers should contact support for investigation.",
+      "last_updated": "2025-03-20",
+      "applies_to": [
+        "electronics",
+        "apparel",
+        "home_goods"
+      ]
+    }
+  ]
+}
