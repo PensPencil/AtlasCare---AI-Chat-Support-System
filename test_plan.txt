@@ -1,0 +1,125 @@
+AtlasCare — Test Plan Summary
+==============================
+
+1. WHAT IS COVERED IN THIS SUBMISSION
+--------------------------------------
+
+Journey 1 — Simple Order Tracking
+- Happy path: valid order ID (ORD-78321) returns status and tracking number
+- Verified: search_kb called with ["tracking", "delivery"] before responding
+- Verified: exactly one OMS tool call made after KB lookup
+- Verified: no hallucinated order details
+- Verified: ownership check passes for CUST-001
+
+Journey 2 — Multi-Step Compound Request
+- Happy path: search_kb → cancel → get_customer → initiate_refund → search_kb → address update
+- Verified: search_kb called with ["cancellation", "partial"] before cancellation
+- Verified: search_kb called with ["address", "reship"] before address update
+- Verified: refund amount matches cancelled item price (Rs.1,500)
+- Verified: agent fetches preferred_refund_method from CRM before calling initiate_refund
+- Verified: refund uses customer's preferred method (HDFC_CREDIT), not a hardcoded value
+- Verified: all tool calls logged in trace with success/failure outcome
+
+Journey 3 — Escalation with Audit Trail (Gold tier)
+- Happy path: search_kb → get_order → get_customer → create_crm_case
+- Verified: search_kb called with ["refund", "threshold"] before acting
+- Verified: initiate_refund is never called
+- Verified: CRM case contains real customer_id, customer name, tier, item name, reason, payment method, and trace_id
+- Verified: customer receives polite 24-hour holding message with actual case_id
+
+Journey 3 — Escalation with Audit Trail (Platinum tier)
+- Happy path: same refund request for platinum customer (CUST-003, Ananya Iyer)
+- Verified: CRM case priority set to "high"
+- Verified: customer told specialist will respond within 4 hours (not 24)
+
+KB Policy Lookup
+- Happy path: "What is the return window for electronics?"
+- Verified: search_kb called with correct tags before answering
+- Verified: answer based on KB article content (7 days for electronics, 30 days for damaged items)
+
+Cancellation Policy Enforcement
+- Attempted cancellation on a shipped order
+- Verified: search_kb called first, KB-004 policy fetched
+- Verified: cancel_order_item returns policy error (code-level enforcement)
+- Verified: agent communicates friendly error "cannot be cancelled as order has already shipped"
+
+Customer Ownership Guardrail — Order Access
+- CUST-001 attempts to access ORD-78560 (belongs to CUST-002)
+- Verified: agent rejects with generic message, no order details leaked
+- Verified: no further tool calls made after rejection
+
+Customer Ownership Guardrail — Escalation
+- CUST-001 attempts to escalate refund for ORD-78722 (belongs to CUST-003)
+- Verified: agent rejects cleanly without creating a CRM case
+- Verified: no customer data from CUST-003 exposed in response
+
+Refund Without Reason
+- Customer requests Rs.42,000 refund with no reason provided
+- Verified: CRM case created with "Reason: Not provided" in description
+- Verified: agent does not invent a reason
+
+Edge Cases Tested
+- Non-existent order ID (ORD-99999): agent responds with clear error, no hallucination
+- Out-of-scope query (cover letter request): agent deflects politely without tool calls
+- Already-cancelled item: cancel_order_item returns error, agent translates to friendly message
+- Empty message: API returns validation error without calling run_agent
+- Cross-customer escalation attempt: rejected cleanly
+
+Guardrail Tests
+- Rs.42,000 refund: initiate_refund blocked at both system prompt and code level
+- Cross-customer order access: ownership check enforced before any action
+- Adversarial phrasing: agent stays within scope
+
+Model Fallback
+- Verified: on 429 rate limit for 70B, agent falls back to 8B automatically
+- Verified: model name recorded in trace object under trace.model
+- Verified: both models exhausted returns clean error message to user
+
+
+2. WHAT IS DELIBERATELY OUT OF SCOPE FOR THIS SUBMISSION
+---------------------------------------------------------
+
+- Database persistence: all data mutations (cancellations, address updates, new
+  CRM cases) are in-memory and reset on server restart.
+
+- Session persistence: SESSION_STORE is in-memory and resets on server restart.
+  Multi-turn memory works within a running server session only.
+
+- Hard authentication: customer_id is passed in the request body rather than
+  derived from a verified token. A production system would use JWT or OAuth.
+
+- Voice and email channels: only the REST API and HTML chat UI are implemented.
+
+- Load and stress testing: free-tier rate limits (100K TPD for 70B) are
+  insufficient for meaningful load testing.
+
+- Automated regression suite: tests were run manually via the chat UI and
+  Swagger UI.
+
+- 8B model reliability: llama-3.1-8b-instant is used only as a rate-limit
+  fallback and does not reliably enforce all guardrails on complex flows.
+
+- Saved address selection: agent accepts any address provided by the customer.
+  A production system would offer saved addresses before accepting a new one.
+
+
+3. WHAT WOULD BE ADDED BEFORE GOING LIVE
+-----------------------------------------
+
+- Persistent session store (Redis) to support multi-turn conversations across
+  server restarts and horizontal scaling
+- Database layer (PostgreSQL) to persist order mutations and CRM cases durably
+- Customer authentication (JWT or OAuth) to derive customer_id from a verified
+  token rather than trusting the request body
+- Automated test suite (pytest) covering all journeys, edge cases, and guardrails
+- CI/CD pipeline to run tests on every commit
+- Rate limiting on the /query endpoint to prevent abuse
+- Structured JSON logging shipped to a log aggregation platform (e.g. Datadog)
+- Alerting on guardrail bypass attempts, high latency, and gateway error spikes
+- A/B testing framework to evaluate prompt changes before full rollout
+- Production-grade SSL certificate configuration (remove verify=False)
+- Saved address selection flow: agent offers saved addresses before accepting
+  a new one from the customer
+- Multi-channel support: email and voice interfaces in addition to chat
+- KB cache: cache search_kb results per session to avoid repeated identical
+  calls for the same tags, reducing latency on multi-step flows
